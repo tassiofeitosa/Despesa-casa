@@ -8,16 +8,17 @@
   <meta name="theme-color" content="#FFE3EA">
 
   <!-- Open Graph (WhatsApp, Facebook...). Dica: depois de publicar, troque
-       "img/og.png" pelo endereço completo, ex.: https://aniversario-eva.netlify.app/img/og.png -->
+       "img/og.jpg" pelo endereço completo, ex.: https://aniversario-eva.netlify.app/img/og.jpg -->
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:site_name" content="Aniversário da Eva">
   <meta property="og:title" content="1º Aniversário da Eva! 🎂🌊">
   <meta property="og:description" content="Sem festa: a Eva vai comemorar no Rio de Janeiro! Presenteie com uma experiência inesquecível.">
-  <meta property="og:image" content="img/og.png">
+  <meta property="og:image" content="img/og.jpg">
+  <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Ilustração do Pão de Açúcar com um bolo de 1 velinha na praia">
+  <meta property="og:image:alt" content="Fotos da Eva em polaroids com o Pão de Açúcar e o mar ao fundo">
   <meta name="twitter:card" content="summary_large_image">
 
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
@@ -103,12 +104,16 @@
               <h3 class="form-recado__titulo">Escrever recado</h3>
               <div class="campo">
                 <label for="recado-nome">Seu nome</label>
-                <input id="recado-nome" name="nome" type="text" autocomplete="name" maxlength="80" required>
+                <input id="recado-nome" name="nome" type="text" autocomplete="name" maxlength="60" required>
               </div>
               <div class="campo">
                 <label for="recado-msg">Mensagem para a Eva</label>
                 <textarea id="recado-msg" name="mensagem" rows="4" maxlength="500" required aria-describedby="recado-contador"></textarea>
                 <p class="contador" id="recado-contador" aria-live="polite">0/500</p>
+              </div>
+              <div class="mel" aria-hidden="true">
+                <label for="recado-site">Não preencha este campo</label>
+                <input id="recado-site" name="site" type="text" tabindex="-1" autocomplete="off">
               </div>
               <p class="form-erro" id="recado-erro" role="alert"></p>
               <button class="botao botao--mar" type="submit">Enviar recado</button>
@@ -177,12 +182,16 @@
         <h2 class="modal__titulo" id="checkout-titulo">Quem está presenteando?</h2>
         <div class="campo">
           <label for="ck-nome">Seu nome</label>
-          <input id="ck-nome" type="text" autocomplete="name" maxlength="80" required>
+          <input id="ck-nome" type="text" autocomplete="name" maxlength="60" required>
         </div>
         <div class="campo">
           <label for="ck-msg">Mensagem para a Eva <span class="opcional">(opcional)</span></label>
           <textarea id="ck-msg" rows="4" maxlength="500" aria-describedby="ck-contador"></textarea>
           <p class="contador" id="ck-contador" aria-live="polite">0/500</p>
+        </div>
+        <div class="mel" aria-hidden="true">
+          <label for="ck-site">Não preencha este campo</label>
+          <input id="ck-site" name="site" type="text" tabindex="-1" autocomplete="off">
         </div>
         <p class="form-erro" id="ck-erro" role="alert"></p>
         <div class="resumo-mini" id="ck-resumo"></div>
@@ -202,9 +211,9 @@
           <textarea id="pix-codigo" readonly rows="3" aria-label="Código Pix copia e cola"></textarea>
         </details>
         <ol class="instrucoes">
-          <li>Abra o app do seu banco e escolha <strong>Pix</strong>.</li>
-          <li>Leia o QR Code ou use <strong>Pix copia e cola</strong>.</li>
-          <li>Confira o valor e confirme. Depois toque em <strong>“Já fiz o Pix”</strong>.</li>
+          <li><span>Abra o app do seu banco e escolha <strong>Pix</strong>.</span></li>
+          <li><span>Leia o QR Code ou use <strong>Pix copia e cola</strong>.</span></li>
+          <li><span>Confira o valor e confirme. Depois toque em <strong>“Já fiz o Pix”</strong> aqui embaixo.</span></li>
         </ol>
         <p class="dica"><span aria-hidden="true">💡</span> <span><strong>Quer parcelar?</strong> Muitos bancos oferecem Pix parcelado ou Pix no crédito: é só escolher essa opção no app do seu banco na hora de pagar.</span></p>
         <p class="nota">O pagamento vai direto para a conta do papai, sem intermediários.</p>

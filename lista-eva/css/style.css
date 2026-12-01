@@ -210,7 +210,7 @@ button { cursor: pointer; }
   .card:not(.card--esgotado):hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(90,55,70,.14); }
 }
 .card__arte {
-  position: relative; aspect-ratio: 16 / 10; overflow: hidden;
+  position: relative; aspect-ratio: 2 / 1; overflow: hidden;
   display: grid; place-items: center;
   background: var(--cor, var(--areia-2));
 }
@@ -486,6 +486,7 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { box-shadow: inset 0 
 
 /* ---------- Telas maiores ---------- */
 @media (min-width: 560px) {
+  .card__arte { aspect-ratio: 16 / 10; }
   .grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .contagem__lista { grid-template-columns: repeat(4, 84px); gap: 10px; }
   .filtros { flex-direction: row; align-items: center; justify-content: space-between; }
@@ -533,4 +534,60 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { box-shadow: inset 0 
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .confete { display: none; }
+}
+
+/* honeypot anti-spam: fora da tela e dos leitores de tela */
+.mel { position: absolute !important; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+
+/* ---------- Fotos da Eva (polaroids) ---------- */
+.hero__arte--fotos {
+  position: relative; max-width: 440px; aspect-ratio: 1 / 1;
+  margin-top: 4px;
+}
+.hero__cenario {
+  position: absolute; inset: 6% 0 0 0; width: 100%; height: 94%;
+  object-fit: cover; border-radius: 40% 40% 28px 28px / 30% 30% 28px 28px;
+  opacity: .95; box-shadow: none !important;
+}
+.polaroid {
+  position: absolute;
+  background: #fff; padding: 7px 7px 0; border-radius: 6px;
+  box-shadow: 0 12px 28px rgba(60, 30, 50, .22), 0 2px 6px rgba(60, 30, 50, .10);
+  display: flex; flex-direction: column;
+}
+.polaroid img {
+  width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover;
+  border-radius: 3px; box-shadow: none !important; background: var(--areia-2);
+}
+.polaroid__legenda {
+  font-family: var(--fonte-titulo); font-weight: 500; color: var(--tinta-2);
+  text-align: center; font-size: .8rem; line-height: 1.2; padding: 6px 2px 8px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.polaroid--centro { z-index: 3; width: 52%; left: 24%; top: 3%; transform: rotate(-2deg); }
+.polaroid--centro .polaroid__legenda { font-size: .92rem; }
+.polaroid--esq { z-index: 2; width: 38%; left: 1%; top: 22%; transform: rotate(-9deg); }
+.polaroid--dir { z-index: 2; width: 38%; right: 1%; top: 26%; transform: rotate(8deg); }
+.hero__arte--1 .polaroid--centro { width: 60%; left: 20%; }
+.hero__vela {
+  position: absolute; z-index: 4; right: 20%; top: 0; font-size: 2.4rem;
+  filter: drop-shadow(0 4px 6px rgba(60,30,50,.18)); transform: rotate(10deg);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .polaroid { transition: transform .3s ease; }
+  .polaroid--esq:hover { transform: rotate(-5deg) translateY(-6px); z-index: 4; }
+  .polaroid--dir:hover { transform: rotate(4deg) translateY(-6px); z-index: 4; }
+  .polaroid--centro:hover { transform: rotate(0deg) translateY(-4px); }
+}
+@media (max-width: 380px) {
+  .polaroid__legenda { font-size: .7rem; }
+  .polaroid--centro .polaroid__legenda { font-size: .82rem; }
+}
+
+body.travado .fab { visibility: hidden; }
+@media (min-width: 900px) {
+  .hero__arte--fotos { max-width: 520px; }
+  .recados { display: block; columns: 2; column-gap: 16px; }
+  .recados > li { break-inside: avoid; margin-bottom: 16px; }
+  .recados__mais { text-align: center; column-span: all; }
 }
