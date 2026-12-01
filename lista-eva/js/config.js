@@ -23,7 +23,13 @@ window.CONFIG = {
       "Ao invés de festa nesse primeiro ano, vamos VIAJAR! Evinha vai passar uma semana no Rio de Janeiro para celebrar seu aniversário e Natal com a mamãe e o papai!",
       "Já garantiu sua estadia em hotel 5 estrelas de frente pro mar 🌊 e quem quiser presentear a nossa mini-diva, vamos proporcionar experiências:"
     ],
-    // Foto da Eva para o topo (ex.: "img/eva.jpg"). Vazio = ilustração.
-    foto: ""
+    // Foto principal da Eva para o topo. Vazio = ilustração.
+    foto: "img/eva-argolas.jpg",
+    // Fotos extras (polaroids no topo). Pode adicionar mais.
+    fotos: [
+      { src: "img/eva-argolas.jpg", legenda: "Mini-atleta 💪" },
+      { src: "img/eva-bolinhas.jpg", legenda: "Mergulho nas bolinhas" },
+      { src: "img/eva-lanchinho.jpg", legenda: "Hora do lanchinho" }
+    ]
   }
 };
