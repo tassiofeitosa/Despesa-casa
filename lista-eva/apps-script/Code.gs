@@ -32,6 +32,15 @@ var MAX_QTD = 20;
 var MAX_ITENS = 50;
 var MAX_MURAL = 200;
 
+// Item especial: o convidado escolhe quanto quer dar (não fica na aba Presentes).
+var ID_VALOR_LIVRE = 'valor-livre';
+var VALOR_LIVRE_MIN = 10;
+var VALOR_LIVRE_MAX = 5000;
+
+// Anti-robô: no máximo X envios do mesmo nome a cada N segundos.
+var MAX_ENVIOS_POR_NOME = 5;
+var JANELA_ENVIOS_SEG = 600;
+
 // Lista inicial (cópia de js/presentes.js). Só é usada por configurar()
 // quando a aba "Presentes" ainda está vazia. Depois disso, edite pela planilha.
 var PRESENTES_INICIAIS = [
@@ -210,7 +219,7 @@ function lerPresenteados_() {
     try { itens = JSON.parse(texto_(ped.itens_json) || '[]'); } catch (err) { return; }
     if (!Array.isArray(itens)) return;
     itens.forEach(function (it) {
-      if (!it || typeof it.id !== 'string') return;
+      if (!it || typeof it.id !== 'string' || it.id === ID_VALOR_LIVRE) return;
       var q = Math.floor(Number(it.qtd));
       if (!(q > 0)) return;
       soma[it.id] = (soma[it.id] || 0) + q;
@@ -296,9 +305,39 @@ function seguro_(s) {
   return /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
 }
 
+function reais_(v) {
+  return 'R$ ' + v.toFixed(2).replace('.', ',');
+}
+
+/**
+ * Limite de envios por nome (anti-robô leve), guardado no CacheService.
+ * Devolve true se ainda pode enviar; registra o envio quando registrar=true.
+ */
+function dentroDoLimite_(nome, registrar) {
+  var cache = CacheService.getScriptCache();
+  var chave = 'envios:' + semAcento_(nome).replace(/\s+/g, ' ');
+  var agora = Date.now();
+  var lista = [];
+  try { lista = JSON.parse(cache.get(chave) || '[]'); } catch (err) { lista = []; }
+  if (!Array.isArray(lista)) lista = [];
+  lista = lista.filter(function (t) { return typeof t === 'number' && agora - t < JANELA_ENVIOS_SEG * 1000; });
+  if (lista.length >= MAX_ENVIOS_POR_NOME) return false;
+  if (registrar) {
+    lista.push(agora);
+    cache.put(chave, JSON.stringify(lista), JANELA_ENVIOS_SEG);
+  }
+  return true;
+}
+
+var ERRO_MUITOS_ENVIOS = 'Muitos envios seguidos com esse nome. Espere uns minutinhos e tente de novo.';
+
 function processar_(dados) {
   if (!dados || typeof dados !== 'object' || Array.isArray(dados)) {
     return { ok: false, erro: 'Pedido inválido.' };
+  }
+  // Honeypot: campo escondido que só robô preenche. Finge sucesso e não grava.
+  if (dados.site !== undefined && dados.site !== null && String(dados.site).trim() !== '') {
+    return { ok: true };
   }
   var tipo = dados.tipo === 'recado' ? 'recado' : (dados.tipo === 'pedido' || dados.tipo === undefined ? 'pedido' : null);
   if (!tipo) return { ok: false, erro: 'Tipo inválido.' };
@@ -312,7 +351,9 @@ function processar_(dados) {
   if (tipo === 'recado') {
     if (!mensagem) return { ok: false, erro: 'Escreva uma mensagem para o mural.' };
     return comTrava_(function () {
+      if (!dentroDoLimite_(nome, false)) return { ok: false, erro: ERRO_MUITOS_ENVIOS };
       gravarMural_(new Date(), nome, mensagem);
+      dentroDoLimite_(nome, true);
       return { ok: true };
     });
   }
@@ -323,14 +364,24 @@ function processar_(dados) {
   }
   if (dados.itens.length > MAX_ITENS) return { ok: false, erro: 'Itens demais no pedido.' };
 
-  // Junta ids repetidos e valida quantidades.
+  // Junta ids repetidos e valida quantidades. "valor-livre" é tratado à parte.
   var qtdPorId = {};
   var ordem = [];
+  var valorLivre = null;
   for (var i = 0; i < dados.itens.length; i++) {
     var it = dados.itens[i];
     var id = it && typeof it.id === 'string' ? it.id.trim() : '';
-    var qtd = it ? Number(it.qtd) : NaN;
     if (!id) return { ok: false, erro: 'Item sem id.' };
+    if (id === ID_VALOR_LIVRE) {
+      if (valorLivre !== null) return { ok: false, erro: 'Só pode haver um valor livre por pedido.' };
+      var v = Math.round(Number(it.valor) * 100) / 100;
+      if (!(v >= VALOR_LIVRE_MIN && v <= VALOR_LIVRE_MAX)) {
+        return { ok: false, erro: 'O valor livre deve ser entre ' + reais_(VALOR_LIVRE_MIN) + ' e ' + reais_(VALOR_LIVRE_MAX) + '.' };
+      }
+      valorLivre = v;
+      continue;
+    }
+    var qtd = Number(it.qtd);
     if (!(qtd >= 1 && qtd <= MAX_QTD && Math.floor(qtd) === qtd)) {
       return { ok: false, erro: 'Quantidade inválida (de 1 a ' + MAX_QTD + ').' };
     }
@@ -340,6 +391,8 @@ function processar_(dados) {
   }
 
   var resultado = comTrava_(function () {
+    if (!dentroDoLimite_(nome, false)) return { ok: false, erro: ERRO_MUITOS_ENVIOS };
+
     var presentes = {};
     lerPresentes_().forEach(function (p) { presentes[p.id] = p; });
 
@@ -361,14 +414,21 @@ function processar_(dados) {
     var itens = ordem.map(function (id) { return { id: id, qtd: qtdPorId[id] }; });
     var total = 0;
     itens.forEach(function (it) { total += presentes[it.id].valor * it.qtd; });
+    var partes = itens.map(function (it) { return it.qtd + 'x ' + presentes[it.id].nome; });
+    if (valorLivre !== null) {
+      itens.push({ id: ID_VALOR_LIVRE, qtd: 1, valor: valorLivre });
+      total += valorLivre;
+      partes.push('Valor livre ' + reais_(valorLivre));
+    }
     total = Math.round(total * 100) / 100;
-    var legivel = itens.map(function (it) { return it.qtd + 'x ' + presentes[it.id].nome; }).join('; ');
+    var legivel = partes.join('; ');
     var agora = new Date();
 
     aba_(ABA_PEDIDOS).appendRow([
       agora, seguro_(nome), seguro_(mensagem), seguro_(legivel), JSON.stringify(itens), total, STATUS_PADRAO
     ]);
     if (mensagem) gravarMural_(agora, nome, mensagem);
+    dentroDoLimite_(nome, true);
 
     return { ok: true, total: total, _legivel: legivel };
   });

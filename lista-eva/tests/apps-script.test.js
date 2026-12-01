@@ -72,6 +72,7 @@ function criarAmbienteGs() {
   const abas = {};
   const emails = [];
   const travas = { pegou: 0, soltou: 0 };
+  const cache = {}; // chave -> { valor, ttl }
   const ss = {
     getSheetByName: (n) => abas[n] || null,
     insertSheet: (n) => { assert(!abas[n], 'insertSheet duplicado: ' + n); abas[n] = criarSheet(n); return abas[n]; },
@@ -103,12 +104,18 @@ function criarAmbienteGs() {
       }
     },
     MailApp: { sendEmail(o) { emails.push(o); } },
+    CacheService: {
+      getScriptCache: () => ({
+        get: (k) => (k in cache ? cache[k].valor : null),
+        put: (k, v, ttl) => { assert(typeof v === 'string'); assert(ttl > 0 && ttl <= 21600); cache[k] = { valor: v, ttl }; }
+      })
+    },
     Session: { getEffectiveUser: () => ({ getEmail: () => 'dono@example.com' }) },
     console
   };
   vm.createContext(ctx);
   vm.runInContext(CODE_GS, ctx, { filename: 'Code.gs' });
-  return { ctx, abas, emails, travas };
+  return { ctx, abas, emails, travas, cache };
 }
 
 const json = (out) => JSON.parse(out.getContent());
@@ -337,6 +344,73 @@ teste('doPost: AVISAR_POR_EMAIL=false não manda e-mail; falha no e-mail não qu
   assert.strictEqual(post(amb2.ctx, { tipo: 'pedido', nome: 'A', itens: [{ id: 'aquario', qtd: 1 }] }).ok, true);
 });
 
+teste('doPost: valor livre aceito, somado ao total, fora de presenteados', () => {
+  const { ctx, abas } = criarAmbienteGs();
+  ctx.configurar();
+  const r = post(ctx, { tipo: 'pedido', nome: 'Dindo', itens: [{ id: 'aquario', qtd: 1 }, { id: 'valor-livre', qtd: 7, valor: 150.456 }] });
+  assert.deepStrictEqual(r, { ok: true, total: 270.46 });
+  const ped = abas.Pedidos.dados[1];
+  assert.strictEqual(ped[3], '1x AquaRio; Valor livre R$ 150,46');
+  assert.deepStrictEqual(JSON.parse(ped[4]), [{ id: 'aquario', qtd: 1 }, { id: 'valor-livre', qtd: 1, valor: 150.46 }]);
+  assert.strictEqual(ped[5], 270.46);
+  // só valor livre também vale
+  assert.deepStrictEqual(post(ctx, { tipo: 'pedido', nome: 'Madrinha', itens: [{ id: 'valor-livre', qtd: 1, valor: 10 }] }), { ok: true, total: 10 });
+  assert.deepStrictEqual(json(get(ctx)).presenteados, { aquario: 1 });
+});
+
+teste('doPost: valor livre fora de 10–5000, inválido ou repetido é recusado', () => {
+  const { ctx, abas } = criarAmbienteGs();
+  ctx.configurar();
+  for (const valor of [9.99, 5000.01, 'abc', null, -50]) {
+    const r = post(ctx, { tipo: 'pedido', nome: 'X', itens: [{ id: 'valor-livre', qtd: 1, valor }] });
+    assert.strictEqual(r.ok, false, 'valor ' + valor);
+  }
+  const r = post(ctx, { tipo: 'pedido', nome: 'X', itens: [{ id: 'valor-livre', qtd: 1, valor: 50 }, { id: 'valor-livre', qtd: 1, valor: 50 }] });
+  assert.strictEqual(r.ok, false);
+  assert.strictEqual(post(ctx, { tipo: 'pedido', nome: 'X', itens: [{ id: 'valor-livre', qtd: 1, valor: 5000 }] }).ok, true);
+  assert.strictEqual(abas.Pedidos.getLastRow(), 2);
+});
+
+teste('doPost: honeypot "site" preenchido responde ok sem gravar', () => {
+  const { ctx, abas, emails } = criarAmbienteGs();
+  ctx.configurar();
+  assert.deepStrictEqual(post(ctx, { tipo: 'pedido', nome: 'Bot', site: 'http://spam', itens: [{ id: 'aquario', qtd: 1 }] }), { ok: true });
+  assert.deepStrictEqual(post(ctx, { tipo: 'recado', nome: 'Bot', site: 'x', mensagem: 'compre já' }), { ok: true });
+  assert.strictEqual(abas.Pedidos.getLastRow(), 1);
+  assert.strictEqual(abas.Mural.getLastRow(), 1);
+  assert.strictEqual(emails.length, 0);
+  // site vazio é ignorado
+  assert.strictEqual(post(ctx, { tipo: 'recado', nome: 'Ana', site: '  ', mensagem: 'oi' }).ok, true);
+  assert.strictEqual(abas.Mural.getLastRow(), 2);
+});
+
+teste('doPost: mais de 5 envios do mesmo nome em 10 min são recusados (CacheService)', () => {
+  const { ctx, abas, cache } = criarAmbienteGs();
+  ctx.configurar();
+  for (let i = 0; i < 5; i++) {
+    const tipo = i % 2 ? 'recado' : 'pedido';
+    const r = post(ctx, { tipo, nome: 'Robô', mensagem: 'oi ' + i, itens: [{ id: 'lanchinho-praia', qtd: 1 }] });
+    assert.strictEqual(r.ok, true, 'envio ' + (i + 1));
+  }
+  // mesmo nome com outra caixa/acento/espaços conta junto
+  let r = post(ctx, { tipo: 'recado', nome: '  robo ', mensagem: 'sexto' });
+  assert.strictEqual(r.ok, false);
+  assert(/Muitos envios/.test(r.erro));
+  r = post(ctx, { tipo: 'pedido', nome: 'Robô', itens: [{ id: 'lanchinho-praia', qtd: 1 }] });
+  assert.strictEqual(r.ok, false);
+  assert.strictEqual(abas.Pedidos.getLastRow(), 4);
+  // outro nome continua livre
+  assert.strictEqual(post(ctx, { tipo: 'recado', nome: 'Ana', mensagem: 'oi' }).ok, true);
+  // erros de validação não contam
+  const chave = Object.keys(cache).find((k) => k.indexOf('ana') >= 0);
+  assert.strictEqual(JSON.parse(cache[chave].valor).length, 1);
+  assert.strictEqual(cache[chave].ttl, 600);
+  // simula passagem de 10 minutos: envios antigos saem da janela
+  const k = Object.keys(cache).find((x) => x.indexOf('robo') >= 0);
+  cache[k].valor = JSON.stringify(JSON.parse(cache[k].valor).map((ts) => ts - 601 * 1000));
+  assert.strictEqual(post(ctx, { tipo: 'recado', nome: 'Robô', mensagem: 'voltei' }).ok, true);
+});
+
 teste('Code.gs não contém e-mail fixo', () => {
   assert(!/[\w.+-]+@[\w-]+\.[\w.]+/.test(CODE_GS));
 });
@@ -392,6 +466,20 @@ teste('api.js demo: pedido salva no localStorage, soma presenteados e respeita l
   assert.strictEqual(r.ok, false);
 });
 
+teste('api.js demo: valor livre e honeypot', async () => {
+  const { API, dados } = criarAmbienteApi();
+  let r = await API.registrarPedido({ nome: 'Dindo', itens: [{ id: 'aquario', qtd: 1 }, { id: 'valor-livre', qtd: 3, valor: 99.999 }] });
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(r)), { ok: true, total: 220 });
+  r = await API.registrarPedido({ nome: 'Dindo', itens: [{ id: 'valor-livre', qtd: 1, valor: 5 }] });
+  assert.strictEqual(r.ok, false);
+  const c = await API.carregar();
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(c.presenteados)), { aquario: 1 });
+  const antes = dados['lista-eva-demo'];
+  assert.strictEqual((await API.registrarPedido({ nome: 'Bot', site: 'x', itens: [{ id: 'bioparque', qtd: 1 }] })).ok, true);
+  assert.strictEqual((await API.enviarRecado({ nome: 'Bot', site: 'x', mensagem: 'spam' })).ok, true);
+  assert.strictEqual(dados['lista-eva-demo'], antes);
+});
+
 teste('api.js demo: recado exige mensagem e aparece no mural', async () => {
   const { API } = criarAmbienteApi();
   assert.strictEqual((await API.enviarRecado({ nome: 'Ana', mensagem: '' })).ok, false);
@@ -440,14 +528,20 @@ teste('api.js com apiUrl: POST text/plain, redirect follow, conversa com Code.gs
     return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(JSON.parse(out.getContent())) });
   };
   const { API } = criarAmbienteApi({ apiUrl: 'https://script.google.com/x/exec', fetchImpl });
-  const p = await API.registrarPedido({ nome: 'Ana', mensagem: 'Beijo', itens: [{ id: 'aquario', qtd: 1 }] });
+  const p = await API.registrarPedido({ nome: 'Ana', mensagem: 'Beijo', itens: [{ id: 'aquario', qtd: 1 }, { id: 'valor-livre', qtd: 1, valor: 30 }] });
   assert.strictEqual(p.ok, true);
-  assert.strictEqual(p.total, 120);
+  assert.strictEqual(p.total, 150);
   const post1 = chamadas[0];
   assert.strictEqual(post1.opts.method, 'POST');
   assert.strictEqual(post1.opts.headers['Content-Type'], 'text/plain;charset=utf-8');
   assert.strictEqual(post1.opts.redirect, 'follow');
   assert.strictEqual(JSON.parse(post1.opts.body).tipo, 'pedido');
+  assert.deepStrictEqual(JSON.parse(post1.opts.body).itens[1], { id: 'valor-livre', qtd: 1, valor: 30 });
+  assert.strictEqual(JSON.parse(post1.opts.body).site, undefined);
+  const hp = await API.registrarPedido({ nome: 'Bot', site: 'spam', itens: [{ id: 'bioparque', qtd: 1 }] });
+  assert.strictEqual(hp.ok, true);
+  assert.strictEqual(JSON.parse(chamadas[1].opts.body).site, 'spam');
+  chamadas.splice(1, 1);
   const r = await API.enviarRecado({ nome: 'Bia', mensagem: 'Oi' });
   assert.strictEqual(r.ok, true);
   assert.strictEqual(JSON.parse(chamadas[1].opts.body).tipo, 'recado');

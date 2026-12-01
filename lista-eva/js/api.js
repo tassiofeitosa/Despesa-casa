@@ -14,6 +14,9 @@
   var MAX_NOME = 60;
   var MAX_MENSAGEM = 500;
   var MAX_QTD = 20;
+  var ID_VALOR_LIVRE = 'valor-livre';
+  var VALOR_LIVRE_MIN = 10;
+  var VALOR_LIVRE_MAX = 5000;
 
   // Recados de exemplo do modo demonstração (não são gravados).
   var EXEMPLOS_MURAL = [
@@ -78,24 +81,36 @@
     if (nome.length > MAX_NOME) return { erro: 'O nome pode ter no máximo ' + MAX_NOME + ' caracteres.' };
     if (mensagem.length > MAX_MENSAGEM) return { erro: 'A mensagem pode ter no máximo ' + MAX_MENSAGEM + ' caracteres.' };
     var itens = [];
+    var site = dados && dados.site;
     if (exigeItens) {
       var porId = {};
+      var valorLivre = null;
+      var erroLivre = null;
       (Array.isArray(dados.itens) ? dados.itens : []).forEach(function (it) {
         if (!it || !it.id) return;
+        if (it.id === ID_VALOR_LIVRE) {
+          var v = Math.round(Number(it.valor) * 100) / 100;
+          if (valorLivre !== null) erroLivre = 'Só pode haver um valor livre por pedido.';
+          else if (!(v >= VALOR_LIVRE_MIN && v <= VALOR_LIVRE_MAX)) erroLivre = 'O valor livre deve ser entre R$ 10,00 e R$ 5.000,00.';
+          else valorLivre = v;
+          return;
+        }
         var q = Math.floor(Number(it.qtd));
         if (!(q > 0)) return;
         if (!porId[it.id]) { porId[it.id] = 0; itens.push(String(it.id)); }
         porId[it.id] += q;
       });
-      if (!itens.length) return { erro: 'Escolha pelo menos um presente.' };
+      if (erroLivre) return { erro: erroLivre };
+      if (!itens.length && valorLivre === null) return { erro: 'Escolha pelo menos um presente.' };
       itens = itens.map(function (id) { return { id: id, qtd: porId[id] }; });
       for (var i = 0; i < itens.length; i++) {
         if (itens[i].qtd > MAX_QTD) return { erro: 'Quantidade inválida (de 1 a ' + MAX_QTD + ').' };
       }
+      if (valorLivre !== null) itens.push({ id: ID_VALOR_LIVRE, qtd: 1, valor: valorLivre });
     } else if (!mensagem) {
       return { erro: 'Escreva uma mensagem para o mural.' };
     }
-    return { nome: nome, mensagem: mensagem, itens: itens };
+    return { nome: nome, mensagem: mensagem, itens: itens, site: site };
   }
 
   function comTempoLimite(promessa, ms) {
@@ -108,10 +123,18 @@
 
   /* ---------------- modo demonstração ---------------- */
 
+  // Campo escondido "site": só robô preenche. Finge sucesso e não grava.
+  function temHoneypot(dados) {
+    return !!(dados && dados.site !== undefined && dados.site !== null && String(dados.site).trim() !== '');
+  }
+
   function somarPresenteados(pedidos) {
     var soma = {};
     pedidos.forEach(function (p) {
-      (p.itens || []).forEach(function (it) { soma[it.id] = (soma[it.id] || 0) + it.qtd; });
+      (p.itens || []).forEach(function (it) {
+        if (it.id === ID_VALOR_LIVRE) return;
+        soma[it.id] = (soma[it.id] || 0) + it.qtd;
+      });
     });
     return soma;
   }
@@ -128,16 +151,18 @@
   }
 
   function pedidoDemo(dados) {
+    if (temHoneypot(dados)) return { ok: true };
     var v = validar(dados, true);
     if (v.erro) return { ok: false, erro: v.erro };
     var porId = {};
     listaLocal().forEach(function (p) { porId[p.id] = p; });
-    var invalidos = v.itens.filter(function (it) { return !porId[it.id]; }).map(function (it) { return it.id; });
+    var normais = v.itens.filter(function (it) { return it.id !== ID_VALOR_LIVRE; });
+    var invalidos = normais.filter(function (it) { return !porId[it.id]; }).map(function (it) { return it.id; });
     if (invalidos.length) return { ok: false, erro: 'Presente não encontrado ou indisponível.', invalidos: invalidos };
 
     var d = lerDemo();
     var ja = somarPresenteados(d.pedidos);
-    var esgotados = v.itens.filter(function (it) {
+    var esgotados = normais.filter(function (it) {
       var lim = porId[it.id].limite;
       return lim !== null && lim !== undefined && (ja[it.id] || 0) + it.qtd > lim;
     }).map(function (it) { return it.id; });
@@ -147,7 +172,9 @@
     }
 
     var total = 0;
-    v.itens.forEach(function (it) { total += Number(porId[it.id].valor) * it.qtd; });
+    v.itens.forEach(function (it) {
+      total += it.id === ID_VALOR_LIVRE ? it.valor : Number(porId[it.id].valor) * it.qtd;
+    });
     total = Math.round(total * 100) / 100;
     var agora = new Date().toISOString();
     d.pedidos.push({ data: agora, nome: v.nome, mensagem: v.mensagem, itens: v.itens, total: total });
@@ -157,6 +184,7 @@
   }
 
   function recadoDemo(dados) {
+    if (temHoneypot(dados)) return { ok: true };
     var v = validar(dados, false);
     if (v.erro) return { ok: false, erro: v.erro };
     var d = lerDemo();
@@ -227,7 +255,9 @@
       if (!url) return Promise.resolve(pedidoDemo(dados || {}));
       var v = validar(dados || {}, true);
       if (v.erro) return Promise.resolve({ ok: false, erro: v.erro });
-      return enviarServidor(url, { tipo: 'pedido', nome: v.nome, mensagem: v.mensagem, itens: v.itens });
+      var corpo = { tipo: 'pedido', nome: v.nome, mensagem: v.mensagem, itens: v.itens };
+      if (v.site) corpo.site = String(v.site);
+      return enviarServidor(url, corpo);
     },
 
     enviarRecado: function (dados) {
@@ -235,7 +265,9 @@
       if (!url) return Promise.resolve(recadoDemo(dados || {}));
       var v = validar(dados || {}, false);
       if (v.erro) return Promise.resolve({ ok: false, erro: v.erro });
-      return enviarServidor(url, { tipo: 'recado', nome: v.nome, mensagem: v.mensagem });
+      var corpo = { tipo: 'recado', nome: v.nome, mensagem: v.mensagem };
+      if (v.site) corpo.site = String(v.site);
+      return enviarServidor(url, corpo);
     },
 
     // Só para testes no modo demonstração: apaga pedidos/recados locais.

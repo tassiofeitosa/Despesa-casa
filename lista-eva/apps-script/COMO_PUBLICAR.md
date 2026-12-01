@@ -101,6 +101,9 @@ Assim a URL `/exec` **continua a mesma** e não precisa mexer no site.
 - Enquanto está "a conferir" ou "recebido", o presente conta como dado (se tiver limite,
   aparece como esgotado no site).
 - A coluna `itens_json` é usada pelo site para fazer as contas. **Não edite essa coluna.**
+- **Valor livre:** quando o convidado escolhe quanto quer dar (de R$ 10 a R$ 5.000), aparece
+  em `itens` como `Valor livre R$ 150,00` e entra no total. Não é um presente da aba Presentes.
+- **Proteção contra robôs:** o mesmo nome só consegue mandar 5 pedidos/recados a cada 10 minutos.
 
 ### Esconder um recado do mural
 
