@@ -131,14 +131,14 @@ const teste = (nome, fn) => testes.push({ nome, fn });
 
 /* ---------------- Code.gs ---------------- */
 
-teste('configurar() cria abas, cabeçalhos, validações e 18 presentes', () => {
+teste('configurar() cria abas, cabeçalhos, validações e 17 presentes', () => {
   const { ctx, abas } = criarAmbienteGs();
   ctx.configurar();
   assert.deepStrictEqual(Object.keys(abas).sort(), ['Mural', 'Pedidos', 'Presentes']);
   assert.deepStrictEqual(abas.Presentes.dados[0], ['id', 'nome', 'descricao', 'valor', 'emoji', 'cor', 'imagem', 'limite', 'categoria', 'ativo']);
   assert.deepStrictEqual(abas.Pedidos.dados[0], ['data', 'nome', 'mensagem', 'itens', 'itens_json', 'total', 'status']);
   assert.deepStrictEqual(abas.Mural.dados[0], ['data', 'nome', 'mensagem', 'visivel']);
-  assert.strictEqual(abas.Presentes.getLastRow(), 19);
+  assert.strictEqual(abas.Presentes.getLastRow(), 18);
   for (const n of ['Presentes', 'Pedidos', 'Mural']) assert.strictEqual(abas[n].frozen, 1);
   const vStatus = abas.Pedidos.validacoes.find((v) => v.c === 7);
   assert.deepStrictEqual(Array.from(vStatus.v.lista), ['a conferir', 'recebido', 'não recebido']);
@@ -151,7 +151,7 @@ teste('configurar() é idempotente e a lista bate com presentes.js', () => {
   const { ctx, abas } = criarAmbienteGs();
   ctx.configurar();
   ctx.configurar();
-  assert.strictEqual(abas.Presentes.getLastRow(), 19);
+  assert.strictEqual(abas.Presentes.getLastRow(), 18);
   assert.strictEqual(abas.Pedidos.getLastRow(), 1);
   assert.strictEqual(abas.Pedidos.dados.filter((l) => l[0] === 'data').length, 1);
   const w = { window: {} };
@@ -181,7 +181,7 @@ teste('doGet: tipos corretos, só ativos, presenteados e mural', () => {
   assert.strictEqual(out.mime, 'application/json');
   const r = JSON.parse(out.getContent());
   assert.strictEqual(r.ok, true);
-  assert.strictEqual(r.presentes.length, 17);
+  assert.strictEqual(r.presentes.length, 16);
   assert(!r.presentes.some((p) => p.id === 'bondinho'));
   const aqua = r.presentes.find((p) => p.id === 'aquario');
   assert.strictEqual(aqua.valor, 120.5);
@@ -441,7 +441,7 @@ teste('api.js demo: carregar traz presentes locais, 2 recados de exemplo, demo:t
   const { API } = criarAmbienteApi();
   const r = await API.carregar();
   assert.strictEqual(r.demo, true);
-  assert.strictEqual(r.presentes.length, 18);
+  assert.strictEqual(r.presentes.length, 17);
   assert.deepStrictEqual(JSON.parse(JSON.stringify(r.presenteados)), {});
   assert.strictEqual(r.mural.length, 2);
   assert(r.mural.every((m) => m.exemplo === true));
@@ -500,7 +500,7 @@ teste('api.js demo: localStorage com lixo é ignorado', async () => {
   const { API, dados } = criarAmbienteApi();
   dados['lista-eva-demo'] = '{lixo';
   const c = await API.carregar();
-  assert.strictEqual(c.presentes.length, 18);
+  assert.strictEqual(c.presentes.length, 17);
   assert.strictEqual(c.mural.length, 2);
 });
 
@@ -509,7 +509,7 @@ teste('api.js com apiUrl: falha de rede cai para lista local com erro:true', asy
   const c = await API.carregar();
   assert.strictEqual(c.erro, true);
   assert.strictEqual(c.demo, false);
-  assert.strictEqual(c.presentes.length, 18);
+  assert.strictEqual(c.presentes.length, 17);
   assert.deepStrictEqual(JSON.parse(JSON.stringify(c.mural)), []);
   const p = await API.registrarPedido({ nome: 'Ana', itens: [{ id: 'aquario', qtd: 1 }] });
   assert.strictEqual(p.ok, false);

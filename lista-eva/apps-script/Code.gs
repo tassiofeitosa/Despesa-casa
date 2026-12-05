@@ -59,7 +59,6 @@ var PRESENTES_INICIAIS = [
   {"id":"primeiro-banho-de-mar","nome":"Kit primeiro banho de mar","descricao":"Maiô, chapéu e protetor solar infantil para o primeiro mergulho no mar de Copacabana.","valor":120,"emoji":"👙","cor":"#FFDCCF","imagem":"","limite":1,"categoria":"praia"},
   {"id":"jardim-botanico","nome":"Passeio no Jardim Botânico","descricao":"Uma manhã fresquinha entre palmeiras imperiais, lagos e passarinhos.","valor":90,"emoji":"🌴","cor":"#D6EFD8","imagem":"","limite":1,"categoria":"passeios"},
   {"id":"bioparque","nome":"BioParque do Rio","descricao":"Ver girafas, macacos e muitos bichinhos de pertinho!","valor":140,"emoji":"🦒","cor":"#FBEBC8","imagem":"","limite":1,"categoria":"passeios"},
-  {"id":"ensaio-fotos-praia","nome":"Ensaio de fotos na praia","descricao":"Um fotógrafo para registrar o primeiro aniversário da Eva com o mar de fundo.","valor":400,"emoji":"📸","cor":"#E9E4F5","imagem":"","limite":1,"categoria":"aniversario"},
   {"id":"ceia-natal","nome":"Ceia de Natal no Rio","descricao":"O 2º Natal da Evinha com um jantar especial em família.","valor":300,"emoji":"🎄","cor":"#DDF0DF","imagem":"","limite":1,"categoria":"natal"},
   {"id":"presente-noel","nome":"Presentinho do Papai Noel","descricao":"Um brinquedo para a Eva abrir na manhã de Natal, de frente pro mar.","valor":80,"emoji":"🎁","cor":"#F9D9D9","imagem":"","limite":null,"categoria":"natal"}
 ];
