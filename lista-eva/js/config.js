@@ -10,7 +10,7 @@ window.CONFIG = {
 
   // URL do Web App do Google Apps Script (ver apps-script/COMO_PUBLICAR.md).
   // Vazio = modo demonstração (salva só no navegador de quem está testando).
-  apiUrl: "",
+  apiUrl: "https://script.google.com/macros/s/AKfycbzhxg5LcpNFiwTvPrVNt_KynuX77Jr_QTcj_uuEJtkvUocjvborZEAL3DW4neiW9kDKzQ/exec",
 
   evento: {
     titulo: "1º Aniversário da Eva!",
