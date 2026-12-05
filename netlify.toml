@@ -1,0 +1,5 @@
+# Site da lista de presentes da Eva: só a pasta lista-eva é publicada.
+[build]
+  base = "lista-eva"
+  publish = "."
+  command = ""
