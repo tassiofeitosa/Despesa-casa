@@ -3,11 +3,10 @@
 // normal, youtu.be ou Shorts). Vazio = aparece "vídeo em breve".
 //   formato: "vertical" (gravado em pé no celular) ou "horizontal"
 window.DIARIO = [
-  { data: "2026-12-21", semana: "seg", titulo: "Chegada com mar e Copacabana Palace", momentos: [
+  { data: "2026-12-21", semana: "seg", titulo: "Chegada e primeiro dia de praia", momentos: [
     { id: "primeiro-banho-de-mar", titulo: "Primeiro banho de mar", texto: "Maiô, chapéu e protetor: o primeiro mergulho da Eva no mar do Leme.", foto: "img/presentes/primeiro-banho-de-mar.jpg", video: "", formato: "vertical" },
     { id: "agua-de-coco", titulo: "Água de coco e picolé", texto: "Refresco obrigatório no calorão carioca.", foto: "img/presentes/agua-de-coco.jpg", video: "", formato: "vertical" },
-    { id: "lanchinho-praia", titulo: "Lanchinho na beira da praia", texto: "Milho, biscoito Globo e o que passou vendendo.", foto: "img/presentes/lanchinho-praia.jpg", video: "", formato: "vertical" },
-    { id: "cafe-copacabana-palace", titulo: "Drinks no Copacabana Palace", texto: "Fim de tarde com estilo no hotel mais icônico do Brasil.", foto: "img/presentes/cafe-copacabana-palace.jpg", video: "", formato: "vertical" }
+    { id: "lanchinho-praia", titulo: "Lanchinho na beira da praia", texto: "Milho, biscoito Globo e o que passou vendendo.", foto: "img/presentes/lanchinho-praia.jpg", video: "", formato: "vertical" }
   ]},
   { data: "2026-12-22", semana: "ter", titulo: "1 aninho da Eva!", momentos: [
     { id: "decoracao-quarto", titulo: "Acordando no quarto decorado", texto: "Balões e tudo bem lindo para começar o dia do aniversário.", foto: "img/presentes/decoracao-quarto.jpg", video: "", formato: "vertical" },
