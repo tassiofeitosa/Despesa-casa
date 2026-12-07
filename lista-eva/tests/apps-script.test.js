@@ -267,14 +267,14 @@ teste('doPost: id inexistente ou inativo é recusado', () => {
 teste('doPost: limite esgotado retorna ids; "não recebido" libera de novo', () => {
   const { ctx, abas } = criarAmbienteGs();
   ctx.configurar();
-  assert.strictEqual(post(ctx, { tipo: 'pedido', nome: 'A', itens: [{ id: 'dia-buzios', qtd: 1 }] }).ok, true);
-  let r = post(ctx, { tipo: 'pedido', nome: 'B', itens: [{ id: 'dia-buzios', qtd: 1 }, { id: 'roda-gigante', qtd: 2 }, { id: 'presente-noel', qtd: 5 }] });
+  assert.strictEqual(post(ctx, { tipo: 'pedido', nome: 'A', itens: [{ id: 'bondinho', qtd: 1 }] }).ok, true);
+  let r = post(ctx, { tipo: 'pedido', nome: 'B', itens: [{ id: 'bondinho', qtd: 1 }, { id: 'roda-gigante', qtd: 2 }, { id: 'presente-noel', qtd: 5 }] });
   assert.strictEqual(r.ok, false);
-  assert.deepStrictEqual(r.esgotados, ['dia-buzios', 'roda-gigante']);
+  assert.deepStrictEqual(r.esgotados, ['bondinho', 'roda-gigante']);
   assert(/Esgotado/.test(r.erro));
   assert.strictEqual(abas.Pedidos.getLastRow(), 2);
   abas.Pedidos.dados[1][6] = 'não recebido';
-  r = post(ctx, { tipo: 'pedido', nome: 'B', itens: [{ id: 'dia-buzios', qtd: 1 }] });
+  r = post(ctx, { tipo: 'pedido', nome: 'B', itens: [{ id: 'bondinho', qtd: 1 }] });
   assert.deepStrictEqual(r, { ok: true, total: 360 });
 });
 
