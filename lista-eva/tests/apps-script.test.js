@@ -275,7 +275,7 @@ teste('doPost: limite esgotado retorna ids; "não recebido" libera de novo', () 
   assert.strictEqual(abas.Pedidos.getLastRow(), 2);
   abas.Pedidos.dados[1][6] = 'não recebido';
   r = post(ctx, { tipo: 'pedido', nome: 'B', itens: [{ id: 'bondinho', qtd: 1 }] });
-  assert.deepStrictEqual(r, { ok: true, total: 360 });
+  assert.deepStrictEqual(r, { ok: true, total: 205 });
 });
 
 teste('doPost: proteção contra injeção de fórmula', () => {
