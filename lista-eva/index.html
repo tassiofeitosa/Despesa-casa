@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>1º Aniversário da Eva · Lista de presentes</title>
-  <meta name="description" content="A Eva vai comemorar o 1º aninho e o Natal no Rio de Janeiro! Presenteie com uma experiência: Bondinho, Cristo, AquaRio, praia e muito mais.">
+  <title>A Eva no Rio · Diário da viagem</title>
+  <meta name="description" content="O 1º aniversário e o 2º Natal da Eva no Rio de Janeiro: os vídeos de cada passeio, dia a dia.">
   <meta name="theme-color" content="#FFE3EA">
 
   <!-- Open Graph (WhatsApp, Facebook...). Se mudar o endereço do site, troque og:url e og:image. -->
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:site_name" content="Aniversário da Eva">
-  <meta property="og:title" content="1º Aniversário da Eva! 🎂🌊">
-  <meta property="og:description" content="Sem festa: a Eva vai comemorar no Rio de Janeiro! Presenteie com uma experiência inesquecível.">
+  <meta property="og:title" content="A Eva no Rio: diário da viagem 🎂🌊">
+  <meta property="og:description" content="Acompanhe o 1º aniversário e o 2º Natal da Eva no Rio, com um vídeo de cada passeio.">
   <meta property="og:url" content="https://aniversario-1ano-eva.netlify.app/">
   <meta property="og:image" content="https://aniversario-1ano-eva.netlify.app/img/og.jpg">
   <meta property="og:image:type" content="image/jpeg">
@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <a class="pular" href="#presentes">Pular para a lista de presentes</a>
+  <a class="pular" href="#diario">Pular para os vídeos</a>
 
   <div id="raiz">
     <header class="hero" id="topo">
@@ -55,7 +55,7 @@
       </div>
 
       <div class="hero__historia" id="hero-texto"></div>
-      <a class="botao botao--primario hero__cta" href="#presentes">Ver presentes <span aria-hidden="true">↓</span></a>
+      <a class="botao botao--primario hero__cta" href="#diario">Ver os vídeos <span aria-hidden="true">↓</span></a>
 
       <svg class="onda onda--baixo" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false">
         <path d="M0 40 C 180 80 360 0 540 30 S 900 80 1080 40 S 1320 10 1440 30 V80 H0Z" fill="currentColor"/>
@@ -63,27 +63,12 @@
     </header>
 
     <main id="conteudo">
-      <section class="secao secao--presentes" id="presentes" aria-labelledby="titulo-presentes">
+      <section class="secao secao--diario" id="diario" aria-labelledby="titulo-diario">
         <div class="container">
-          <h2 class="secao__titulo" id="titulo-presentes">Escolha uma experiência <span aria-hidden="true">🎁</span></h2>
-          <p class="secao__intro">Cada presente vira um momento da Eva no Rio. Escolha um (ou vários!), pague por Pix e deixe um recadinho. Depois, o papai e a mamãe vão te mandar um mini vídeo da Eva curtindo a experiência que você deu de presente! 🎥💕</p>
-
-          <div class="aviso aviso--erro" id="aviso-erro" role="status" hidden></div>
-
-          <div class="filtros">
-            <div class="chips" role="group" aria-label="Filtrar por categoria" id="chips"></div>
-            <label class="ordenar">
-              <span class="ordenar__rotulo">Ordenar</span>
-              <select id="ordenar">
-                <option value="sugestao">Sugestão</option>
-                <option value="menor">Menor preço</option>
-                <option value="maior">Maior preço</option>
-              </select>
-            </label>
-          </div>
-
-          <p class="sr-only" id="contagem-resultados" role="status" aria-live="polite"></p>
-          <ul class="grade" id="grade" aria-busy="true"></ul>
+          <h2 class="secao__titulo" id="titulo-diario">Diário da viagem <span aria-hidden="true">🎥</span></h2>
+          <p class="secao__intro" id="diario-intro">Um vídeo de cada momento da Eva no Rio. Eles vão aparecendo aqui durante a viagem, então volte de vez em quando!</p>
+          <p class="diario__progresso" id="diario-progresso" role="status"></p>
+          <div class="diario" id="diario-dias"></div>
         </div>
       </section>
 
@@ -94,7 +79,7 @@
                  alt="Papai e mamãe no sofá com a Eva no colo e os dois gatinhos">
             <div class="familia__texto">
               <h2 class="familia__titulo" id="titulo-familia">Um recadinho nosso <span aria-hidden="true">💕</span></h2>
-              <p>Esse primeiro ano passou voando! Obrigado por fazer parte da vida da Eva. Cada presente vai virar uma lembrança da nossa viagem, e vocês vão receber um vídeo dela curtindo.</p>
+              <p>Esse primeiro ano passou voando! Em vez de festa, decidimos comemorar viajando, e quisemos dividir cada momento com vocês.</p><p>Obrigado por fazerem parte da vida da Eva e por todo o carinho com ela.</p>
               <p class="familia__assinatura">Com amor, Tássio, Bruna e Eva</p>
             </div>
           </div>
@@ -110,7 +95,7 @@
       <section class="secao secao--mural" id="mural" aria-labelledby="titulo-mural">
         <div class="container">
           <h2 class="secao__titulo" id="titulo-mural">Mural de recados <span aria-hidden="true">💌</span></h2>
-          <p class="secao__intro">Deixe um recadinho para a Eva ler quando crescer. Pode ser com ou sem presente!</p>
+          <p class="secao__intro">Viu os vídeos? Deixe um recadinho para a Eva ler quando crescer.</p>
           <p class="demo-badge" id="demo-badge" hidden>modo demonstração</p>
 
           <div class="mural">
@@ -144,110 +129,19 @@
         <path d="M0 40 C 240 0 420 70 720 36 S 1200 0 1440 36 V0 H0Z" fill="currentColor"/>
       </svg>
       <p class="rodape__amor">Com amor, mamãe e papai <span aria-hidden="true">💗</span></p>
-      <p class="rodape__mini">O pagamento vai direto para a conta do papai, sem intermediários.</p>
     </footer>
 
-    <button class="fab" id="fab" type="button" aria-haspopup="dialog" aria-controls="carrinho">
-      <span aria-hidden="true" class="fab__icone">🎁</span>
-      <span class="fab__texto">Meus presentes</span>
-      <span class="fab__contador" id="fab-contador">0</span>
-    </button>
   </div>
 
-  <!-- Carrinho -->
-  <div class="camada" id="camada-carrinho" hidden>
-    <div class="camada__fundo" data-fechar></div>
-    <aside class="gaveta" id="carrinho" role="dialog" aria-modal="true" aria-labelledby="carrinho-titulo" tabindex="-1">
-      <div class="gaveta__alca" aria-hidden="true"></div>
-      <header class="gaveta__topo">
-        <h2 id="carrinho-titulo">Meus presentes</h2>
-        <button class="botao-icone" type="button" data-fechar aria-label="Fechar">✕</button>
-      </header>
-      <div class="gaveta__corpo">
-        <ul class="itens" id="carrinho-itens"></ul>
-        <div class="vazio" id="carrinho-vazio">
-          <p class="vazio__emoji" aria-hidden="true">🧺</p>
-          <p>Nenhum presente escolhido ainda.</p>
-          <button class="botao botao--leve" type="button" data-fechar>Ver presentes</button>
-        </div>
+  <!-- Player de vídeo -->
+  <div class="player" id="player" role="dialog" aria-modal="true" aria-labelledby="player-titulo" hidden>
+    <div class="player__fundo" data-fechar></div>
+    <div class="player__caixa">
+      <div class="player__topo">
+        <h2 class="player__titulo" id="player-titulo"></h2>
+        <button class="player__fechar" id="player-fechar" type="button" data-fechar aria-label="Fechar vídeo">✕</button>
       </div>
-      <footer class="gaveta__rodape" id="carrinho-rodape">
-        <p class="total"><span>Total</span> <strong id="carrinho-total">R$ 0,00</strong></p>
-        <button class="botao botao--primario botao--largo" type="button" id="btn-finalizar">Presentear com Pix</button>
-        <p class="nota">Pix direto para a conta do papai, sem taxas.</p>
-      </footer>
-    </aside>
-  </div>
-
-  <!-- Checkout -->
-  <div class="camada camada--modal" id="camada-checkout" hidden>
-    <div class="camada__fundo" data-fechar></div>
-    <div class="modal" id="checkout" role="dialog" aria-modal="true" aria-labelledby="checkout-titulo" tabindex="-1">
-      <button class="botao-icone modal__fechar" type="button" data-fechar aria-label="Fechar">✕</button>
-
-      <ol class="passos" aria-label="Etapas">
-        <li data-passo="1"><span>1</span> Recado</li>
-        <li data-passo="2"><span>2</span> Pix</li>
-        <li data-passo="3"><span>3</span> Pronto</li>
-      </ol>
-
-      <!-- Passo 1 -->
-      <form class="passo" id="passo-1" novalidate>
-        <h2 class="modal__titulo" id="checkout-titulo">Quem está presenteando?</h2>
-        <div class="campo">
-          <label for="ck-nome">Seu nome</label>
-          <input id="ck-nome" type="text" autocomplete="name" maxlength="60" required>
-        </div>
-        <div class="campo">
-          <label for="ck-msg">Mensagem para a Eva <span class="opcional">(opcional)</span></label>
-          <textarea id="ck-msg" rows="4" maxlength="500" aria-describedby="ck-contador"></textarea>
-          <p class="contador" id="ck-contador" aria-live="polite">0/500</p>
-        </div>
-        <div class="mel" aria-hidden="true">
-          <label for="ck-site">Não preencha este campo</label>
-          <input id="ck-site" name="site" type="text" tabindex="-1" autocomplete="off">
-        </div>
-        <p class="form-erro" id="ck-erro" role="alert"></p>
-        <div class="resumo-mini" id="ck-resumo"></div>
-        <button class="botao botao--primario botao--largo" type="submit">Continuar para o Pix</button>
-      </form>
-
-      <!-- Passo 2 -->
-      <div class="passo" id="passo-2" hidden>
-        <h2 class="modal__titulo">Pague com Pix</h2>
-        <p class="pix-total"><span>Total</span> <strong id="pix-total">R$ 0,00</strong></p>
-        <div class="pix-qr" id="pix-qr" role="img" aria-label="QR Code do Pix"></div>
-        <button class="botao botao--mar botao--largo" type="button" id="btn-copiar">
-          <span aria-hidden="true">📋</span> <span id="btn-copiar-txt">Copiar código Pix</span>
-        </button>
-        <details class="pix-codigo">
-          <summary>Ver código copia e cola</summary>
-          <textarea id="pix-codigo" readonly rows="3" aria-label="Código Pix copia e cola"></textarea>
-        </details>
-        <ol class="instrucoes">
-          <li><span>Abra o app do seu banco e escolha <strong>Pix</strong>.</span></li>
-          <li><span>Leia o QR Code ou use <strong>Pix copia e cola</strong>.</span></li>
-          <li><span>Confira o valor e confirme. Depois toque em <strong>“Já fiz o Pix”</strong> aqui embaixo.</span></li>
-        </ol>
-        <p class="dica"><span aria-hidden="true">💡</span> <span><strong>Quer parcelar?</strong> Muitos bancos oferecem Pix parcelado ou Pix no crédito: é só escolher essa opção no app do seu banco na hora de pagar.</span></p>
-        <p class="nota">O pagamento vai direto para a conta do papai, sem intermediários.</p>
-        <p class="form-erro" id="pix-erro" role="alert"></p>
-        <div class="acoes">
-          <button class="botao botao--leve" type="button" id="btn-voltar">Voltar</button>
-          <button class="botao botao--primario" type="button" id="btn-feito">Já fiz o Pix</button>
-        </div>
-      </div>
-
-      <!-- Passo 3 -->
-      <div class="passo passo--obrigado" id="passo-3" hidden>
-        <div class="obrigado__foto" aria-hidden="true">
-          <img src="img/familia.jpg" width="640" height="640" alt="" loading="lazy">
-          <span class="obrigado__emoji">💝</span>
-        </div>
-        <h2 class="modal__titulo" id="obrigado-titulo" tabindex="-1">Muito obrigado!</h2>
-        <p id="obrigado-texto">A Eva vai amar o presente. Seu carinho vai virar uma memória linda no Rio!</p>
-        <button class="botao botao--primario botao--largo" type="button" data-fechar>Voltar para o site</button>
-      </div>
+      <div class="player__quadro" id="player-quadro"></div>
     </div>
   </div>
 
@@ -255,9 +149,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="js/config.js"></script>
-  <script src="js/presentes.js"></script>
-  <script src="js/vendor/qrcode.js"></script>
-  <script src="js/pix.js"></script>
+  <script src="js/diario.js"></script>
   <script src="js/api.js"></script>
   <script src="js/app.js"></script>
 </body>

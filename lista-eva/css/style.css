@@ -620,3 +620,47 @@ body.travado .fab { visibility: hidden; }
   .recados > li { break-inside: avoid; margin-bottom: 16px; }
   .recados__mais { text-align: center; column-span: all; }
 }
+
+/* ---------- Diário da viagem ---------- */
+.diario__progresso { text-align: center; margin: 14px auto 0; font-weight: 700; color: var(--mar-2); }
+.diario { margin-top: 26px; display: grid; gap: 34px; }
+.dia__cab { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+.dia__data { flex: none; width: 62px; text-align: center; background: var(--rosa-forte); color: #fff; border-radius: 16px; padding: 6px 0; line-height: 1.05; box-shadow: 0 6px 14px rgba(194, 52, 107, .25); }
+.dia__data span, .dia__data small { display: block; font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
+.dia__data b { display: block; font-family: var(--fonte-titulo); font-size: 1.7rem; font-weight: 600; }
+.dia__titulo { font-size: clamp(1.3rem, 4.6vw, 1.7rem); color: var(--tinta); }
+.momentos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.momento { background: #fff; border-radius: var(--raio); box-shadow: var(--sombra); overflow: hidden; display: flex; flex-direction: column; transition: box-shadow .3s; }
+.momento--destaque { box-shadow: 0 0 0 4px var(--rosa-forte), var(--sombra-forte); }
+.momento__midia { position: relative; display: block; width: 100%; aspect-ratio: 4 / 5; padding: 0; border: 0; background: var(--areia-2); overflow: hidden; }
+.momento__midia img { width: 100%; height: 100%; object-fit: cover; }
+.momento:not(.momento--pronto) .momento__midia img { filter: saturate(.75); opacity: .82; }
+button.momento__midia { cursor: pointer; }
+button.momento__midia:hover img { transform: scale(1.04); }
+.momento__midia img { transition: transform .35s ease; }
+.momento__play { position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; background: rgba(255,255,255,.92); box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+.momento__play::after { content: ""; position: absolute; left: 23px; top: 18px; border-style: solid; border-width: 11px 0 11px 18px; border-color: transparent transparent transparent var(--rosa-forte); }
+.momento__selo { position: absolute; left: 8px; bottom: 8px; background: rgba(255,255,255,.94); color: var(--tinta); border-radius: 99px; padding: 3px 10px; font-size: .8rem; font-weight: 800; }
+.momento__selo--pronto { background: var(--rosa-forte); color: #fff; }
+.momento__corpo { padding: 10px 12px 14px; }
+.momento__titulo { font-family: var(--fonte-titulo); font-weight: 600; font-size: 1.02rem; line-height: 1.2; margin: 0; }
+.momento__texto { margin-top: 4px; font-size: .86rem; color: var(--tinta-2); line-height: 1.4; }
+@media (min-width: 720px) {
+  .momentos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .momento__titulo { font-size: 1.15rem; }
+  .momento__texto { font-size: .93rem; }
+}
+@media (min-width: 1000px) { .momentos { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* ---------- Player ---------- */
+.player { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.player__fundo { position: absolute; inset: 0; background: rgba(30, 20, 28, .82); }
+.player__caixa { position: relative; display: flex; flex-direction: column; gap: 10px; max-width: 100%; }
+.player__topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #fff; }
+.player__titulo { font-size: 1.15rem; color: #fff; }
+.player__fechar { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255,255,255,.18); color: #fff; font-size: 1.1rem; }
+.player__fechar:hover { background: rgba(255,255,255,.3); }
+.player__quadro { background: #000; border-radius: 16px; overflow: hidden; }
+.player__quadro iframe { display: block; width: 100%; height: 100%; border: 0; }
+.player__quadro--vertical { height: min(80vh, 760px); aspect-ratio: 9 / 16; max-width: calc(100vw - 32px); }
+.player__quadro--horizontal { width: min(960px, calc(100vw - 32px)); aspect-ratio: 16 / 9; }

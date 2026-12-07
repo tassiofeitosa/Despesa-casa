@@ -1,27 +1,24 @@
-# Lista de presentes da Eva 🎂🌊
+# Diário da viagem da Eva 🎂🌊
 
-Site da lista de presentes do 1º aniversário da Eva (viagem ao Rio, 22/12/2026).
-O convidado escolhe experiências e paga por **Pix direto para a conta do papai**: sem intermediário e sem taxa.
+Site do 1º aniversário e 2º Natal da Eva no Rio (21 a 25/12/2026): um vídeo de cada passeio, dia a dia, e um mural de recados.
+(Antes era a lista de presentes com Pix; o código do Pix e do Apps Script continua no repositório, mas a página não usa mais.)
 
-## Como funciona
+## Como publicar um vídeo
 
-```
-Convidado → site (Netlify, grátis) → gera QR Code / Pix copia e cola com o valor exato
-                    │
-                    └→ "Já fiz o Pix" + mensagem → Apps Script → Planilha Google
-                                                     (Presentes · Pedidos · Mural)
-```
+1. Suba o vídeo no YouTube como **Não listado**.
+2. Em `js/diario.js`, cole o link no campo `video` do momento (link normal, youtu.be ou Shorts).
+   Gravou deitado o celular? Troque `formato` para `"horizontal"`.
+3. Envie para o GitHub: o Netlify atualiza o site sozinho.
 
-O Pix não é confirmado automaticamente. Cada pedido entra na aba **Pedidos** como "a conferir". Confira no extrato e mude para "recebido" ou "não recebido". Pedidos marcados como "não recebido" liberam o presente de novo.
+Link direto para um vídeo: `https://aniversario-1ano-eva.netlify.app/#v-<id>` (ex.: `#v-bondinho`).
 
 ## Onde mexer
 
 | O quê | Onde |
 |---|---|
-| Chave Pix, textos, data, foto da Eva | `js/config.js` |
-| Presentes (antes de ligar a planilha) | `js/presentes.js` |
-| Presentes, pedidos e recados (depois de ligar) | Planilha Google |
-| Fotos | pasta `img/`, depois preencha `imagem` (presentes) ou `evento.foto` (config) |
+| Vídeos, títulos e textos de cada momento | `js/diario.js` |
+| Título, textos do topo, data, fotos da Eva | `js/config.js` |
+| Recados do mural | Planilha Google (aba Mural) |
 
 ## Colocar no ar
 
